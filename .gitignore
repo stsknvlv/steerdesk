@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+
+.vercel
+
+.deliveryflow-backup-*
+Claude outputs/
+.claude/

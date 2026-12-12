@@ -1,0 +1,10 @@
+# Keep credentials, backups and local working notes out of the deployment.
+.env
+.env.*
+.deliveryflow-backup-*
+.claude
+Claude outputs
+node_modules
+.next
+JIRA-CHANGES.md
+tsconfig.tsbuildinfo
