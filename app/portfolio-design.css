@@ -418,3 +418,27 @@
 .sourceGroup > summary:focus { outline:none; }
 .sourceGroup > summary:focus-visible { outline:2px solid #8a8a94;outline-offset:-2px; }
 .sourceTabs button { user-select:none;-webkit-user-select:none; }
+
+/* Live updates card */
+.lu { padding:1.1rem 1.25rem;display:grid;gap:.9rem; }
+.lu h2 { font-size:1.05rem;margin:0 0 .25rem; }
+.lu .luHead p { color:var(--muted);font-size:.9rem;max-width:70ch;margin:0; }
+.luGrid { display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:1.2rem;align-items:start; }
+.luLabel { display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:.4rem;padding:0; }
+.luSelect { font:inherit;width:100%;color:var(--text);background:#19191d;border:1px solid var(--line);border-radius:8px;padding:.5rem .6rem; }
+.luRules { border:0;margin:0;padding:0;display:grid;gap:.5rem;min-width:0; }
+.luRule { display:flex;gap:.6rem;align-items:flex-start;font-size:.9rem; }
+.luRule input { margin-top:.2rem; }
+.luBtn { justify-self:start;padding:.55rem 1rem;border-radius:8px;border:0;background:var(--button);color:#111;font-weight:650;cursor:pointer; }
+.luBtn:disabled { opacity:.5;cursor:default; }
+.luPhone { max-width:430px;display:grid;gap:.5rem;padding:.9rem;border-radius:16px;background:#19191d;border:1px solid var(--line); }
+.luApp { font-size:.75rem;color:var(--muted); }
+.luBubble { padding:.55rem .75rem;border-radius:14px 14px 14px 4px;font-size:.9rem;line-height:1.4;background:#26262c;border:1px solid var(--line); }
+.luBubble small { display:block;text-align:right;font-size:.7rem;color:var(--muted);margin-top:.15rem; }
+.luPhone.ch-telegram .luBubble { border-left:3px solid #2aabee; }
+.luPhone.ch-whatsapp .luBubble { border-left:3px solid #25d366; }
+.luPhone.ch-slack .luBubble { border-left:3px solid #e01e5a; }
+.luPhone.ch-teams .luBubble { border-left:3px solid #7b83eb; }
+.luPhone.ch-email .luBubble { border-left:3px solid var(--muted); }
+.luNote { font-size:.78rem;color:var(--muted);margin:0; }
+@media(max-width:640px){ .luGrid { grid-template-columns:1fr; } }

@@ -18,6 +18,7 @@ import { dataCheck, raidMarkdown, raidProposal } from "../lib/data-check";
 import { budgetMarkdown, portfolioBudget, PERIOD, type Tone } from "../lib/budget";
 import { portfolioInvoiceConflicts, portfolioInvoices } from "../lib/portfolio-logic";
 import { morningBriefing, type BriefingAction, type BriefingClient } from "../lib/briefing";
+import LiveUpdates, { type AlertRule } from "./live-updates";
 
 export type ToolProps = { scope: string; live?: LiveSnapshot; setScope: (value: string) => void; source: (id: string) => ReactNode; notes?: ManagerDecision[] };
 
@@ -345,6 +346,19 @@ function BriefingGroup({ client, live, open, source }: { client: BriefingClient;
 }
 
 // The first thing on the Overview: money that is stuck, then every problem with the way to act on it.
+// Choose where urgent news reaches the manager when they are away from the desk. Preview only: nothing is sent.
+export function LiveUpdatesCard({ live }: { live?: LiveSnapshot }) {
+  const b = morningBriefing(live);
+  const overdue = b.actions.find(action => action.draft.kind === "Overdue");
+  const rules: AlertRule[] = [
+    { id: "blocked", label: "an invoice is blocked", message: usd(b.blocked) + " is blocked (" + (b.blockedIds.join(", ") || "none") + "). Open Billing to see what each one is waiting for." },
+    { id: "earned", label: "accepted work cannot be invoiced", message: usd(b.notInvoiced) + " of accepted work has no invoice yet. Ask the client for the PO number." },
+    ...(overdue ? [{ id: "late", label: "work becomes overdue", message: overdue.title + ": " + overdue.why }] : []),
+    { id: "decisions", label: "a client decision is waiting", message: b.decisions + " client decisions are waiting for an answer. Drafts are ready in Follow-ups." },
+  ];
+  return <LiveUpdates product="Steerdesk" rules={rules} intro="Get a short message when money is blocked or work slips, even when you are away from your desk. Pick where it should arrive and what counts as urgent."/>;
+}
+
 export function MorningBriefing({ live, source, open }: { live?: LiveSnapshot; source: ToolProps["source"]; open: BriefingOpen }) {
   const briefing = morningBriefing(live);
   return <section className="card panel briefing"><div className="sectionTitle"><Heading icon={Sunrise} title="What to do today"/><small>As of {briefing.asOf}</small></div>

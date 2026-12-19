@@ -16,7 +16,7 @@ import { callDraft, googleCalendarUrl, outlookCalendarUrl } from "../lib/calenda
 import { billingSummary } from "../lib/northwind-billing";
 import { projectPriority, type ProjectSort } from "../lib/portfolio-priority";
 import { status } from "../lib/project";
-import { AssistantActions, BudgetPanel, CallPrepView, DataCheckView, FollowUpsView, MorningBriefing, ReviewPointer, WeeklyStatusView, useBaseline } from "./manager-tools";
+import { LiveUpdatesCard, AssistantActions, BudgetPanel, CallPrepView, DataCheckView, FollowUpsView, MorningBriefing, ReviewPointer, WeeklyStatusView, useBaseline } from "./manager-tools";
 import { assistantAnswer, assistantPromptsFor, type AssistantAnswer } from "../lib/assistant";
 
 // A note belongs to one issue and one kind of review, so a release note does not replace an overdue note on the same issue.
@@ -320,6 +320,7 @@ function PortfolioScope({ local, view, setView, scope, setScope, sortOrder, setS
         {view === "Overview" && <>
           <ReviewPointer live={live} open={() => setView("Weekly status")}/>
           {scope === "all" && <MorningBriefing live={live} source={evidenceButton} open={(section, project) => { setView(section); if (project) setScope(project); }}/>}
+          {scope === "all" && <LiveUpdatesCard live={live}/>}
           {primarySignal && <section className="card panel priorityFocus"><div className="sectionTitle"><SectionHeading icon={CircleAlert} title="Review first"/><StatusMark value={primarySignal.category}/></div>
             <h3>{primarySignal.title}</h3><p>{primarySignal.message}</p><p className="nextStep"><strong>Next step</strong> {nextStep[primarySignal.category]}</p><div className="actions">
               <button className="secondary" onClick={() => setSelected(primarySignal.id)}><Link2 size={16} aria-hidden="true"/>Open {primarySignal.id}</button>
