@@ -78,3 +78,15 @@ The default assistant uses a small deterministic set of English question handler
 4. **Pilot measurement.** Run paired manual and assisted reports with the same scope and acceptance criteria. Record elapsed time, accuracy and follow-up questions across multiple runs before estimating savings. Approve access and publishing separately.
 
 References: [Next.js](https://nextjs.org/docs/app/getting-started/route-handlers) · [Jira Cloud](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/) · [Confluence Cloud](https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/) · [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses/create)
+
+## Live updates (real test messages)
+
+The "Live updates" card previews the message a manager would get on a phone. When messenger variables are set on the server, it can also send one real test message to the developer's own account through `/api/notify`:
+
+| Channel | Variables | Notes |
+| --- | --- | --- |
+| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Bot token from @BotFather. |
+| Slack | `SLACK_WEBHOOK_URL` | An incoming webhook. |
+| WhatsApp | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TO` | Meta Cloud API test number; free text is delivered only inside the 24-hour window after the recipient writes to the test number. |
+
+Channels without variables stay preview-only (Microsoft Teams and Email always do). Tokens stay on the server, requests must come from the same site, and sending is limited to 3 messages per visitor per 10 minutes and 40 per day. Covered by `tests/notify.test.ts`.

@@ -442,3 +442,7 @@
 .luPhone.ch-email .luBubble { border-left:3px solid var(--muted); }
 .luNote { font-size:.78rem;color:var(--muted);margin:0; }
 @media(max-width:640px){ .luGrid { grid-template-columns:1fr; } }
+
+.luSend { display:flex;flex-wrap:wrap;align-items:center;gap:.6rem; }
+.luOk { font-size:.82rem;color:#7bd88f; }
+.luErr { font-size:.82rem;color:#ff8a7a; }
