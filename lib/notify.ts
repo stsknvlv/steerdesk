@@ -1,4 +1,4 @@
-// Server only: sends one real test message to the developer's own messenger account.
+// Server only: sends one real test message to the developer's own messenger or mailbox.
 // Tokens come from environment variables and never reach the browser. A channel whose variables
 // are missing is reported as "not connected" and the page keeps showing only a preview for it.
 const WINDOW = 10 * 60 * 1000;
@@ -44,6 +44,22 @@ export const SENDERS: Record<string, Sender> = {
     send: (text) => post(`https://graph.facebook.com/v21.0/${env("WHATSAPP_PHONE_ID")}/messages`,
       { messaging_product: "whatsapp", to: env("WHATSAPP_TO"), type: "text", text: { body: text } },
       { Authorization: `Bearer ${env("WHATSAPP_TOKEN")}` }),
+  },
+  teams: {
+    // A Teams "Workflows" webhook (Power Automate). It accepts an Adaptive Card wrapped in a message.
+    configured: () => /^https:\/\/[\w.-]+\.(logic\.azure\.com|powerplatform\.com|webhook\.office\.com)(:\d+)?\//.test(env("TEAMS_WEBHOOK_URL")),
+    send: (text) => post(env("TEAMS_WEBHOOK_URL"), {
+      type: "message",
+      attachments: [{ contentType: "application/vnd.microsoft.card.adaptive", contentUrl: null,
+        content: { $schema: "http://adaptivecards.io/schemas/adaptive-card.json", type: "AdaptiveCard", version: "1.4", body: [{ type: "TextBlock", text, wrap: true }] } }],
+    }),
+  },
+  email: {
+    // Resend (free tier). Mail goes only to EMAIL_TO, the developer's own address.
+    configured: () => !!env("RESEND_API_KEY") && !!env("EMAIL_TO"),
+    send: (text) => post("https://api.resend.com/emails",
+      { from: env("EMAIL_FROM") || "Portfolio Demos <onboarding@resend.dev>", to: [env("EMAIL_TO")], subject: text.split("\n")[0].slice(0, 100), text },
+      { Authorization: `Bearer ${env("RESEND_API_KEY")}` }),
   },
 };
 

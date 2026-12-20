@@ -88,5 +88,7 @@ The "Live updates" card previews the message a manager would get on a phone. Whe
 | Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Bot token from @BotFather. |
 | Slack | `SLACK_WEBHOOK_URL` | An incoming webhook. |
 | WhatsApp | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_TO` | Meta Cloud API test number; free text is delivered only inside the 24-hour window after the recipient writes to the test number. |
+| Microsoft Teams | `TEAMS_WEBHOOK_URL` | A Teams "Workflows" webhook URL (Power Automate, "Post to a channel when a webhook request is received"). |
+| Email | `RESEND_API_KEY`, `EMAIL_TO`, optional `EMAIL_FROM` | Resend API key; mail goes only to `EMAIL_TO`, the developer's own address. |
 
 Channels without variables stay preview-only (Microsoft Teams and Email always do). Tokens stay on the server, requests must come from the same site, and sending is limited to 3 messages per visitor per 10 minutes and 40 per day. Covered by `tests/notify.test.ts`.
