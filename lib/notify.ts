@@ -58,7 +58,7 @@ export const SENDERS: Record<string, Sender> = {
     // Resend (free tier). Mail goes only to EMAIL_TO, the developer's own address.
     configured: () => !!env("RESEND_API_KEY") && !!env("EMAIL_TO"),
     send: (text) => post("https://api.resend.com/emails",
-      { from: env("EMAIL_FROM") || "Portfolio Demos <onboarding@resend.dev>", to: [env("EMAIL_TO")], subject: text.split("\n")[0].slice(0, 100), text },
+      { from: env("EMAIL_FROM") || "Portfolio Demos <onboarding@resend.dev>", to: [env("EMAIL_TO")], subject: text.split("\n")[0].replace(/:\s*$/, "").slice(0, 100), text },
       { Authorization: `Bearer ${env("RESEND_API_KEY")}` }),
   },
 };
