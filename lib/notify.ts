@@ -37,23 +37,6 @@ export const SENDERS: Record<string, Sender> = {
     configured: () => env("SLACK_WEBHOOK_URL").startsWith("https://hooks.slack.com/"),
     send: (text) => post(env("SLACK_WEBHOOK_URL"), { text }),
   },
-  whatsapp: {
-    // WhatsApp Cloud API (Meta test number). Free text is delivered only inside the 24-hour window
-    // that opens when the recipient messages the test number first.
-    configured: () => !!env("WHATSAPP_TOKEN") && !!env("WHATSAPP_PHONE_ID") && !!env("WHATSAPP_TO"),
-    send: (text) => post(`https://graph.facebook.com/v21.0/${env("WHATSAPP_PHONE_ID")}/messages`,
-      { messaging_product: "whatsapp", to: env("WHATSAPP_TO"), type: "text", text: { body: text } },
-      { Authorization: `Bearer ${env("WHATSAPP_TOKEN")}` }),
-  },
-  teams: {
-    // A Teams "Workflows" webhook (Power Automate). It accepts an Adaptive Card wrapped in a message.
-    configured: () => /^https:\/\/[\w.-]+\.(logic\.azure\.com|powerplatform\.com|webhook\.office\.com)(:\d+)?\//.test(env("TEAMS_WEBHOOK_URL")),
-    send: (text) => post(env("TEAMS_WEBHOOK_URL"), {
-      type: "message",
-      attachments: [{ contentType: "application/vnd.microsoft.card.adaptive", contentUrl: null,
-        content: { $schema: "http://adaptivecards.io/schemas/adaptive-card.json", type: "AdaptiveCard", version: "1.4", body: [{ type: "TextBlock", text, wrap: true }] } }],
-    }),
-  },
   email: {
     // Resend (free tier). Mail goes only to EMAIL_TO, the developer's own address.
     configured: () => !!env("RESEND_API_KEY") && !!env("EMAIL_TO"),

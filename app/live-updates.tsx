@@ -10,9 +10,7 @@ export type AlertRule = { id: string; label: string; message: string };
 
 const CHANNELS = [
   { id: "telegram", name: "Telegram" },
-  { id: "whatsapp", name: "WhatsApp" },
   { id: "slack", name: "Slack" },
-  { id: "teams", name: "Microsoft Teams" },
   { id: "email", name: "Email" },
 ] as const;
 type ChannelId = (typeof CHANNELS)[number]["id"];
