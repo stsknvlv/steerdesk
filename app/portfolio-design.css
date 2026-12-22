@@ -337,7 +337,7 @@
 .briefingClient.urgent .briefingName em { color:#f59080; }
 .briefingName .briefingButtons { margin-left:auto; }
 .briefingActions { margin:0;padding:0;list-style:none; }
-.briefingActions li { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;align-items:center;padding:.65rem 0;border-top:1px solid var(--line); }
+.briefingActions li { display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem 1rem;align-items:center;padding:.65rem 0;border-top:1px solid var(--line); }
 .briefingText { display:grid;gap:.15rem; }
 .briefingText span { color:var(--muted);font-size:.84rem; }
 .briefingButtons { display:flex;flex-wrap:wrap;align-items:center;gap:.4rem; }
@@ -444,3 +444,18 @@
 .luSend { display:flex;flex-wrap:wrap;align-items:center;gap:.6rem; }
 .luOk { font-size:.82rem;color:#7bd88f; }
 .luErr { font-size:.82rem;color:#ff8a7a; }
+
+/* Ticking off the day's actions. */
+.doneBar { display:flex;align-items:center;gap:.8rem;margin-top:.8rem; }
+.doneBar small { color:var(--muted);white-space:nowrap; }
+.doneTrack { flex:1;height:6px;border-radius:99px;background:#3b3b40;overflow:hidden; }
+.doneTrack span { display:block;height:100%;background:#7fd19b;transition:width .45s cubic-bezier(.2,.7,.3,1); }
+.doneBox { width:17px;height:17px;accent-color:#7fd19b;cursor:pointer; }
+.briefingText { transition:opacity .3s; }
+.briefingActions li.done .briefingText { opacity:.45; }
+.briefingActions li.done .briefingText strong { text-decoration:line-through; }
+.briefingClient, .moneyDetail, .scheduleMenu, .luBubble { animation:settle .24s ease-out; }
+@keyframes settle { from { opacity:0;transform:translateY(6px); } }
+@media(prefers-reduced-motion:reduce) { .doneTrack span,.briefingText { transition:none; } .briefingClient,.moneyDetail,.scheduleMenu,.luBubble { animation:none; } }
+
+@media(max-width:900px){ .briefingActions li { grid-template-columns:auto minmax(0,1fr); } .briefingActions li .briefingButtons { grid-column:2; } }

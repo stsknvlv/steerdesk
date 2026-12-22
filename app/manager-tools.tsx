@@ -312,9 +312,12 @@ export function BudgetPanel({ scope, live, source }: Omit<ToolProps, "setScope">
   </section>;
 }
 
-function BriefingRow({ action, source }: { action: BriefingAction; source: ToolProps["source"] }) {
+type DoneMarks = { done: string[]; toggle: (key: string) => void };
+function BriefingRow({ action, source, marks }: { action: BriefingAction; source: ToolProps["source"]; marks: DoneMarks }) {
   const { message, copy } = useCopy();
-  return <li>
+  const isDone = marks.done.includes(action.draft.key);
+  return <li className={isDone ? "done" : ""}>
+    <input type="checkbox" className="doneBox" checked={isDone} onChange={() => marks.toggle(action.draft.key)} aria-label={"Mark as done: " + action.title}/>
     <div className="briefingText"><strong>{action.title}</strong><span>{action.why}</span></div>
     <div className="briefingButtons">
       <span className="pills">{source(action.source)}</span>
@@ -327,7 +330,7 @@ function BriefingRow({ action, source }: { action: BriefingAction; source: ToolP
 
 type BriefingOpen = (section: "Billing" | "Call prep" | "Follow-ups" | "Weekly status", project?: string) => void;
 // One client with all of its problems. A call is about the whole client, so its buttons sit next to the name.
-function BriefingGroup({ client, live, open, source }: { client: BriefingClient; live?: LiveSnapshot; open: BriefingOpen; source: ToolProps["source"] }) {
+function BriefingGroup({ client, live, open, source, marks }: { client: BriefingClient; live?: LiveSnapshot; open: BriefingOpen; source: ToolProps["source"]; marks: DoneMarks }) {
   const [menu, setMenu] = useState(false);
   const brief = callBrief(client.project, live);
   const draft = briefDraft(brief.name + " · client call", briefMarkdown(brief).replace(/\*\*/g, ""));
@@ -341,7 +344,7 @@ function BriefingGroup({ client, live, open, source }: { client: BriefingClient;
             <a role="menuitem" href={outlookCalendarUrl(draft)} target="_blank" rel="noreferrer" onClick={() => setMenu(false)}><ArrowUpRight size={14} aria-hidden="true"/>Outlook</a></div>}</div>
       </div>
     </div>
-    <ul className="briefingActions">{client.actions.map(action => <BriefingRow key={action.draft.key} action={action} source={source}/>)}</ul>
+    <ul className="briefingActions">{client.actions.map(action => <BriefingRow key={action.draft.key} action={action} source={source} marks={marks}/>)}</ul>
   </div>;
 }
 
@@ -361,12 +364,27 @@ export function LiveUpdatesCard({ live }: { live?: LiveSnapshot }) {
 
 export function MorningBriefing({ live, source, open }: { live?: LiveSnapshot; source: ToolProps["source"]; open: BriefingOpen }) {
   const briefing = morningBriefing(live);
+  // Ticks are kept in this browser, per snapshot date, so a new day starts with a clean list.
+  const storeKey = "steerdesk-done-" + briefing.asOf;
+  const [done, setDone] = useState<string[]>([]);
+  useEffect(() => {
+    try { setDone(JSON.parse(localStorage.getItem(storeKey) ?? "[]")); } catch { setDone([]); }
+  }, [storeKey]);
+  const save = (next: string[]) => { setDone(next); try { localStorage.setItem(storeKey, JSON.stringify(next)); } catch { /* Storage is optional. */ } };
+  const marks: DoneMarks = { done, toggle: key => save(done.includes(key) ? done.filter(item => item !== key) : [...done, key]) };
+  const total = briefing.actions.length;
+  const finished = briefing.actions.filter(action => done.includes(action.draft.key)).length;
   return <section className="card panel briefing"><div className="sectionTitle"><Heading icon={Sunrise} title="What to do today"/><small>As of {briefing.asOf}</small></div>
     <div className="moneyTiles">
       <button className="warn" onClick={() => open("Billing")}><small>Money blocked</small><strong>{usd(briefing.blocked)}</strong><span>{briefing.blockedIds.join(", ") || "None"}</span></button>
       <button className={briefing.notInvoiced ? "warn" : ""} onClick={() => open("Billing")}><small>Accepted, not invoiced</small><strong>{usd(briefing.notInvoiced)}</strong><span>Earned work without an invoice</span></button>
     </div>
-    {briefing.clients.length ? briefing.clients.map(client => <BriefingGroup key={client.project} client={client} live={live} open={open} source={source}/>)
+    {total > 0 && <div className="doneBar">
+      <div className="doneTrack" role="progressbar" aria-label="Actions done" aria-valuemin={0} aria-valuemax={total} aria-valuenow={finished}><span style={{ width: (100 * finished) / total + "%" }}/></div>
+      <small>{finished === total ? "All " + total + " done for today" : finished + " of " + total + " done"}</small>
+      {finished > 0 && <button className="textButton" onClick={() => save([])}>Reset</button>}
+    </div>}
+    {briefing.clients.length ? briefing.clients.map(client => <BriefingGroup key={client.project} client={client} live={live} open={open} source={source} marks={marks}/>)
       : <p className="toolEmpty">No late work or blocked money is recorded in this snapshot.</p>}
     {briefing.decisions > 0 && <p className="toolNote">{briefing.decisions} pending decisions also have a message ready. <button className="textButton" onClick={() => open("Follow-ups")}><ArrowRight size={14} aria-hidden="true"/>Follow-ups</button></p>}
   </section>;
